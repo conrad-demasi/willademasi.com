@@ -12,8 +12,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}h1,h2,.sum{font-weight:9
 .pin span{position:absolute;left:0;top:0;width:max-content;max-width:108px;text-align:center;text-wrap:balance;font:800 15px/17px var(--fun);padding:3px 0;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff,0 1px 4px #fff;transition:opacity .2s}
 .pin.hush span{opacity:0}.pin.on{z-index:2}
 .pin .who{left:-48px;top:-48px;width:96px;height:96px;border:7px solid #fff;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 2px 6px #4a071755}
-#beacon,.far .pin{visibility:hidden}.far .pin img{visibility:hidden}.far .pin.out,.far .pin.out.pic img{visibility:visible}.far #beacon,.far #beacon img{visibility:visible}
-#beacon img{width:84px;height:84px;left:-60px;top:-54px;transform:rotate(-12deg)}#beacon img+img{left:-14px;top:-48px;transform:rotate(14deg)}#beacon img+img+img{left:-38px;top:-14px;transform:rotate(-4deg)}#beacon span{left:64px;top:-13px}.way{width:.95em;height:.95em;vertical-align:-.13em;transform:rotate(var(--way));fill:none;stroke:var(--hot);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}.pin.few span{max-width:none;white-space:nowrap}.pin.snug span{max-width:80px;font-size:11.5px;line-height:13px;padding:1px 0}
+.pin span{transform-origin:0 0}
 #taxi{position:fixed;left:10px;top:calc(max(var(--top),22px) + 134px);width:118px;opacity:0;transform:translateX(-220px) rotate(-3deg);transition:transform .9s cubic-bezier(.2,.9,.2,1),opacity .3s;pointer-events:none}.isfar #taxi{opacity:1;transform:rotate(-3deg)}
 header{position:fixed;inset:0 0 auto;padding:calc(max(var(--top),22px) + 32px) 22px 42px;pointer-events:none;background:linear-gradient(#fffffff5,#ffffffd9 60%,#fff0);transition:opacity .4s}.close header{opacity:0}
 h1{position:relative;width:max-content;isolation:isolate;font-size:38px}
@@ -104,3 +103,8 @@ html{background:#38b6f1}
 /* Plain blue until the welcome is ready, so the empty map never flashes */
 body:not(.go){background:#38b6f1!important}body:not(.go)>*{opacity:0!important;transition:none!important}
 @media(min-width:700px){#hiGo{left:calc(50% - 210px)!important;right:calc(50% - 210px)!important}}
+
+/* The tiny "two places" labels on each side of the map */
+.more{position:fixed;display:flex;align-items:center;gap:4px;padding:5px 9px;border:0;border-radius:99px;background:#ffffffc7;color:#8f3f66;font:600 12px/14px var(--fun);white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}.more.on{opacity:.9;visibility:visible}.close .more,.listing .more{opacity:0;visibility:hidden}
+.more::before{content:"";position:absolute;inset:-9px}.more svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#more-up,#more-down{left:50%;translate:-50%}#more-up{top:calc(max(var(--top),22px) + 119px)}#more-down{bottom:calc(var(--bot) + 76px)}#more-right{right:8px;top:34%}#more-left{left:8px;top:34%;flex-direction:row-reverse}

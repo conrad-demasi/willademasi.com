@@ -23,9 +23,13 @@ window.GIVERS = {
   parents: { name:"Mom and Dad", venmo:true, photo:"from-parents.jpg", face:"from-parents-face.jpg" },
   mom:     { name:"Mom", venmo:true, photo:"from-parents.jpg", face:"from-mom-face.jpg" },
   emma:    { name:"Emma", venmo:true, photo:"from-emma.jpg", face:"from-emma-face.jpg" },
-  laurel:  { name:"Laurel", venmo:true, photo:"from-laurel.jpg", face:"from-laurel-face.jpg" }
+  laurel:  { name:"Laurel", venmo:true, photo:"from-laurel.jpg", face:"from-laurel-face.jpg" },
+  // Cole sent a different picture for each place.
+  cole:    { name:"Cole", venmo:true, photo:"from-cole.jpg", face:"from-cole-face.jpg" },
+  colecostume: { name:"Cole", venmo:true, photo:"from-colecostume.jpg", face:"from-colecostume-face.jpg" },
+  kendall: { name:"Kendall", venmo:true, photo:"from-kendall.jpg", face:"from-kendall-face.jpg" }
 };
-// far:true is for places away from downtown. When they are off screen, they wait at the edge of the map with an arrow.
+// far:true is for places away from downtown.
 window.PLACES = [
   { id:"chaotic", peek:[-0.36,-0.32], short:"Chaotic Good", name:"Chaotic Good Cafe", kind:"Board game cafe", lat:40.78640, lng:-73.97635, address:"200 W 84th St", far:true, amount:10, from:"emma", color:"#ffe08a",
     hours:["8am to 10pm", "8am to 10pm", "8am to 10pm", "8am to 10pm", "8am to 11pm", "9am to 11pm", "9am to 10pm"],
@@ -35,6 +39,18 @@ window.PLACES = [
     hours:["10am to 11pm", "10am to 11pm", "10am to 11pm", "10am to 11pm", "10am to midnight", "10am to midnight", "10am to midnight"],
     what:"A New York dessert legend since 1954, and the cafe from the movie Serendipity.", tip:"Frozen hot chocolate",
     note:"You have to be a true NY tourist and watch the iconic 2000s romcom! Bring someone special to share with!" },
+  { id:"partners", peek:[-0.36,-0.3], name:"Partners Coffee", kind:"Coffee shop", lat:40.71895, lng:-73.95643, address:"145 Bedford Ave", city:"Brooklyn, NY", far:true, amount:10, from:"colecostume", color:"#d9f0b8",
+    hours:["7am to 6pm", "7am to 6pm", "7am to 6pm", "7am to 6pm", "7am to 6pm", "7am to 6pm", "7am to 6pm"],
+    what:"A sunny corner cafe in Williamsburg from a Brooklyn coffee roaster.", tip:"A hot hot chocolate!",
+    note:"Best hot chocolate I've had in a long long long time!!" },
+  { id:"nicksons", peek:[0.36,-0.34], short:"Nick + Sons", name:"Nick + Sons Bakery", kind:"Bakery", lat:40.72335, lng:-73.95149, address:"892 Lorimer St", city:"Brooklyn, NY", far:true, amount:15, from:"cole", color:"#d8ccff",
+    hours:["7:30am to 2pm", "7:30am to 2pm", "7:30am to 2pm", "7:30am to 2pm", "7:30am to 2pm", "7:30am to 2pm", "7:30am to 2pm"],
+    what:"A Greenpoint bakery for croissants, sourdough and very good pastries.", tip:"Blueberry cinnamon roll AT A MINIMUM",
+    note:"These are the best pastries I've pretty much ever had. The blueberry cinnamon roll in the park was serene" },
+  { id:"burp", peek:[0.27,0.2], name:"Burp Castle", kind:"Whisper-only bar", lat:40.72824, lng:-73.98856, address:"41 E 7th St", amount:10, from:"kendall", color:"#ffd79a",
+    hours:["5pm to midnight", "5pm to midnight", "5pm to midnight", "5pm to midnight", "5pm to 2am", "4pm to 2am", "4pm to midnight"],
+    what:"A tiny monk-themed beer bar where you're only allowed to whisper.", tip:"Beer! (Or cider hehehe)",
+    note:"This is a whisper only bar that plays Gregorian chants and has a funny beer medieval mural all over the walls - the bartender will indeed shush people if they are too loud, it's very silly and fun for a pint!" },
   { id:"cellos", peek:[0.116,-0.318], name:"Cello's Pizzeria", kind:"Pizza", lat:40.72857, lng:-73.98778, address:"36 St. Marks Pl", amount:25, from:"conrad", color:"#ffcdbb",
     usually:"They change, so call 917-475-1637 before you go.",
     what:"A classic New York slice shop on St. Marks Place.", tip:"All the pizza is insane!!!",

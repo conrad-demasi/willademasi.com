@@ -1,6 +1,32 @@
 // Photos for each place, in order. To add one, put the file in the photos folder and add its name here.
 // To write something on a photo, use {"f":"name.jpg","say":"the words"}. Adding "side":true puts the words beside a tall photo.
 window.PHOTOS={
+ "partners": [
+  "partners-1.jpg",
+  "partners-2.jpg",
+  "partners-3.jpg",
+  "partners-4.jpg",
+  "partners-5.jpg",
+  "partners-6.jpg"
+ ],
+ "nicksons": [
+  "nicksons-1.jpg",
+  "nicksons-2.jpg",
+  "nicksons-3.jpg",
+  "nicksons-4.jpg",
+  "nicksons-5.jpg",
+  "nicksons-6.jpg",
+  "nicksons-7.jpg"
+ ],
+ "burp": [
+  "burp-1.jpg",
+  "burp-2.jpg",
+  "burp-3.jpg",
+  "burp-4.jpg",
+  "burp-5.jpg",
+  "burp-6.jpg",
+  "burp-7.jpg"
+ ],
  "cellos": [
   "cellos-1.jpg",
   "cellos-2.jpg",
