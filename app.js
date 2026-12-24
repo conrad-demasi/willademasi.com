@@ -17,7 +17,7 @@ const xy=(lat,lng)=>[(lng-M.W)/(M.E-M.W)*M.w,(M.N-lat)/(M.N-M.S)*M.h],byId=id=>S
 const layer=a=>a.map(t=>({t,p:new Path2D(t[4])})),land=new Path2D(M.land),parks=new Path2D(M.parks),near=new Path2D(M.near);
 const fast=layer(M.fast),prim=layer(M.prim),mid=layer(M.mid),small=layer(M.small);
 const areas=[['East Village',40.7250,-73.9850],['West Village',40.7345,-74.0050],['Lower East Side',40.7165,-73.9850],['SoHo',40.7235,-74.0010],['Chinatown',40.7155,-73.9975],['Union Square',40.7365,-73.9885],['Chelsea',40.7465,-74.0014],['Midtown',40.7549,-73.9840],['Tribeca',40.7195,-74.0089],['Financial District',40.7075,-74.0100],['Williamsburg',40.7120,-73.9560],['Greenpoint',40.7295,-73.9525],['Central Park',40.7820,-73.9655],['Upper East Side',40.7740,-73.9560],['Upper West Side',40.7870,-73.9754],['Harlem',40.8116,-73.9465],['Brooklyn Heights',40.6960,-73.9950],['Park Slope',40.6710,-73.9800],['Bushwick',40.6950,-73.9180],['Astoria',40.7640,-73.9230],['Long Island City',40.7450,-73.9480],['Prospect Park',40.6605,-73.9690],['Coney Island',40.5765,-73.9800],['Flushing',40.7650,-73.8300],['Hoboken',40.7440,-74.0324],['Jersey City',40.7178,-74.0500],['Washington Heights',40.8420,-73.9390]].map(([n,a,b])=>[n,...xy(a,b)]);
-let W=0,H=0,cam={x:0,y:0,s:1},chosen=null,queued=false,flight=0,before=null;
+let grouped=false,W=0,H=0,cam={x:0,y:0,s:1},chosen=null,queued=false,flight=0,before=null;
 $('#pins').innerHTML=SPOTS.map(p=>`<button class="pin" data-id="${p.id}"><img src="stickers/${p.id}.png" alt=""><i></i><span>${p.short||p.name}</span>${GIVERS[p.from]?.face?`<img class="who" src="photos/${GIVERS[p.from].face}" alt="">`:''}</button>`).join('')+`<button class="pin" id="beacon"><img src="stickers/bagels.png" alt=""><img src="stickers/mcsorleys.png" alt=""><img src="stickers/cellos.png" alt=""><span>${PLACES.filter(p=>!p.far).length} places</span></button>`;
 const pins=SPOTS.map(p=>{const[x,y]=xy(p.lat,p.lng);const el=$(`.pin[data-id=${p.id}]`);if(p.far)el.classList.add('out');return{p,x,y,el,img:el.children[0],dot:el.children[1],name:el.children[2],who:el.children[3],w:0,z:0}}),beacon=$('#beacon');
 const core=pins.filter(a=>!a.p.far); // the opening view: her neighborhood
@@ -32,9 +32,24 @@ function spread(set,s){const z=sizeAt(s),DX=z*1.1,DY=z*.9+24,at=set.map(a=>[a.x*
   for(let n=0;n<80;n++){let hit=false;for(let i=0;i<at.length;i++)for(let j=0;j<i;j++){const u=(at[i][0]-at[j][0])/DX,v=(at[i][1]-at[j][1])/DY,m=(u**4+v**4)**.25||.01;if(m>.995)continue;
     hit=true;const k=(1-m)/m/2,p=(u||.01)*k*DX,q=v*k*DY;at[i][0]+=p;at[i][1]+=q;at[j][0]-=p;at[j][1]-=q}if(!hit)break}
   return at}
-// Places waiting at the edge of the screen keep clear of each other.
-function apart(set,top){set.sort((a,b)=>a.sy-b.sy||a.x-b.x);for(let i=1;i<set.length;i++)for(let j=0;j<i;j++){const a=set[j],b=set[i];if(Math.abs(a.sx-b.sx)>=134||Math.abs(a.sy-b.sy)>=112)continue;
-  if(a.sy===b.sy&&b.sy<=top){const mid=hold((a.sx+b.sx)/2,66+67,W-64-67);a.sx=mid-67;b.sx=mid+67}else if(b.sy+112<H-190)b.sy=a.sy+112;else a.sy=b.sy-112}}
+// Every place that is off screen waits at that edge with an arrow pointing to it. A few get big cutouts; a crowd gets small ones in rows.
+const ARROW='<svg class="way" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M12.5 5l7 7-7 7"/></svg>';
+function line(v,lo,hi,gap){gap=Math.min(gap,(hi-lo)/Math.max(1,v.length-1));v=v.map(x=>hold(x,lo,hi));for(let i=1;i<v.length;i++)v[i]=Math.max(v[i],v[i-1]+gap);
+  for(let i=v.length-1,m=hi;i>=0;i--,m-=gap)v[i]=Math.min(v[i],i<v.length-1?v[i+1]-gap:m);return v}
+function dock(set,top,low){
+  const up=set.filter(a=>a.side==='up'),down=set.filter(a=>a.side==='down');let hi=top+20,lo=low+50;
+  for(const[list,sign,x1]of[[up,1,W],[down,-1,W-68]]){if(!list.length)continue;
+    const n=list.length,snug=n>3,gap=n<3?134:n<4?Math.min(126,(x1-16)/3):84,m=snug?44:n<3?66:58,cols=Math.max(1,snug?Math.floor((x1-2*m)/78+1):n),deep=snug?90:0,y0=sign>0?top+(snug?16:30):low+(snug?14:0);
+    // The nearest ones sit closest to the map; in a row they keep their left-to-right order.
+    list.sort((a,b)=>sign*(a.ty-b.ty));const rows=Math.ceil(n/cols);
+    for(let r=0;r<rows;r++){const row=list.slice(r*cols,r*cols+cols).sort((a,b)=>a.tx-b.tx),xs=line(row.map(a=>a.tx),m,x1-m,gap);row.forEach((a,k)=>{a.sx=xs[k];a.sy=y0+sign*deep*r;a.snug=snug;a.few=n<3})}
+    if(sign>0)hi=y0+deep*(rows-1)+(snug?62:78);else lo=y0-deep*(rows-1)-(snug?36:50)}
+  for(const side of['left','right']){const list=set.filter(a=>a.side===side).sort((a,b)=>a.ty-b.ty);if(!list.length)continue;
+    const snug=list.length>2||set.length>4,y0=hi+(snug?34:46),y1=(side==='right'?Math.min(lo,low-118):lo)-(snug?56:70),per=Math.max(1,Math.floor((y1-y0)/(snug?88:112))+1),cols=Math.ceil(list.length/per),x=snug?42:58;
+    for(let c=0;c<cols;c++){const part=list.filter((_,k)=>k%cols===c),ys=line(part.map(a=>a.ty),y0,y1,snug?90:112);part.forEach((a,k)=>{const u=x+c*84;a.sx=side==='left'?u:W-u;a.sy=ys[k];a.snug=snug;a.few=false;a.beside=cols===1})}}
+  const under=[up.length>3?hi+16:0,down.length>3?lo-24:H];
+  for(const a of set)a.arrow=45*(Math.round(Math.atan2(a.ty-a.sy,a.tx-a.sx)/Math.PI*4)&7)+'deg';
+  return under}
 const hold=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,v));
 function clamp(){cam.s=hold(cam.s,least(),MAX);const a=W/2/cam.s,b=H/2/cam.s;cam.x=hold(cam.x,X0+a,X1-a);cam.y=hold(cam.y,Y0+b,Y1-b)}
 function paint(){
@@ -50,33 +65,46 @@ function paint(){
   if(s>1.15){g.fillStyle='#a8547a';g.strokeStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`500 ${13/s}px system-ui`;g.lineWidth=5/s;
     for(const[n,x,y,r]of M.labels){g.save();g.translate(x,y);g.rotate(r*Math.PI/180);g.strokeText(n,0,0);g.fillText(n,0,0);g.restore()}}
   // Place names appear only where there is room; zooming in shows the rest.
-  const far=s<FAR,shown=far?pins.filter(a=>a.p.far):pins,bx=(px0+px1)/2*s+ox,by=(py0+py1)/2*s+oy,top=$('header').offsetHeight,low=H-$('nav').offsetHeight-70;
-  // Places outside Manhattan never disappear: off screen, they wait at the edge with an arrow.
-  const big=chosen?Math.min(sizeAt(s),84):sizeAt(s),spots0=spread(shown,s);
-  for(const[i,a]of shown.entries()){let x=spots0[i][0]+ox,y=spots0[i][1]+oy,arrow='';
-    if(a.p.far&&!chosen){if(far&&Math.abs(x-bx)<140&&Math.abs(y-by)<112)y=by+(y<by?-112:112);
-      if(y>low){y=low;arrow=' ↓'}else if(y<top+30){y=top+30;arrow=' ↑'}
-      if(x<66){x=66;arrow||=' ←'}else if(x>W-52){x=W-52;arrow||=' →'}
-      if(arrow&&x>W-126&&y>low-160)x=W-126} // clear of the zoom buttons
-    a.sx=x;a.sy=y;if(a.p.far&&a.arrow!==arrow){a.arrow=arrow;a.name.textContent=(a.p.short||a.p.name)+arrow;a.w=0}}
-  if(!chosen)apart(shown.filter(a=>a.arrow),top+30);
+  const bx=(px0+px1)/2*s+ox,by=(py0+py1)/2*s+oy,top=$('header').offsetHeight,low=H-$('nav').offsetHeight-70;
+  // Zoomed far out, downtown is one little pile, unless the pile itself is off screen.
+  const wide=s<FAR&&!chosen,far=grouped=s<FAR&&(!!chosen||bx>30&&bx<W-30&&by>top+10&&by<low+20),shown=far?pins.filter(a=>a.p.far):pins;
+  const big=chosen?Math.min(sizeAt(s),84):sizeAt(s),spots0=spread(shown,s),edge=big*.3;
+  for(const[i,a]of shown.entries()){let x=spots0[i][0]+ox,y=spots0[i][1]+oy;
+    if(a.p.far&&far&&!chosen&&Math.abs(x-bx)<140&&Math.abs(y-by)<112)y=by+(y<by?-120:112);
+    if(far&&!chosen)for(const b of shown.slice(0,i))if(Math.abs(x-b.tx)<104&&Math.abs(y-b.ty)<104)x=b.tx+(x<b.tx?-104:104);
+    a.tx=a.sx=x;a.ty=a.sy=y;a.arrow='';a.snug=a.few=a.beside=false;a.side='';if(chosen)continue;
+    const[u,v]=wide&&!far&&!a.p.far?[bx,by]:[x,y];
+    a.side=v>low?'down':v<top+30?'up':u<edge?'left':u>W-edge?'right':wide&&!far&&!a.p.far?(by>low-40?'down':'up'):''}
+  // A place that a crowded row would cover joins that row.
+  if(!chosen)for(let n=0;n<4;n++){const[hi,lo]=dock(shown.filter(a=>a.side),top,low),hid=shown.filter(a=>!a.side&&(a.ty<hi||a.ty>lo));if(!hid.length)break;for(const a of hid)a.side=a.ty<hi?'up':'down'}
+  // When a place starts or stops waiting, or the row makes room, it glides instead of jumping.
+  const now=performance.now(),dt=Math.min(60,now-(paint.t||0));paint.t=now;let gliding=false;
+  for(const a of shown){const slot=a.side+a.snug+a.few+(a.side?shown.filter(b=>b.side===a.side).length:'');
+    if(a.slot!==undefined&&a.slot!==slot&&!calm&&!chosen&&a.cx!==undefined)a.off=[a.cx-a.sx,a.cy-a.sy];a.slot=slot;
+    if(a.off){const k=Math.exp(-dt/85);a.off=a.off.map(v=>v*k);if(chosen||Math.hypot(...a.off)<1)a.off=null;else{a.sx+=a.off[0];a.sy+=a.off[1];gliding=true}}
+    a.cx=a.sx;a.cy=a.sy;const look=(a.arrow&&'arrow')+a.snug+a.few;
+    if(a.look!==look){a.look=look;a.name.textContent=(a.p.short||a.p.name)+(a.arrow&&' ');if(a.arrow)a.name.insertAdjacentHTML('beforeend',ARROW);a.el.classList.toggle('snug',a.snug);a.el.classList.toggle('few',a.few);a.w=0}}
+  for(const a of shown)if(a.arrow)a.name.style.setProperty('--way',a.arrow);
+  if(gliding)draw();
   const taken=[];
   const free=(r,a)=>!taken.some(t=>(!a||t[4]!==a)&&t[0]<r[2]&&r[0]<t[2]&&t[1]<r[3]&&r[1]<t[3]);
   map.classList.toggle('far',far);document.body.classList.toggle('isfar',far);
-  if(far){beacon.style.transform=`translate(${bx}px,${by}px)`;beacon.at=[bx,by];taken.push([bx-62,by-56,bx+150,by+50],[20,top-8,182,top+66])}
+  if(far){beacon.style.transform=`translate(${bx}px,${by}px)`;beacon.at=[bx,by];taken.push([bx-62,by-56,bx+150,by+50],[10,top-8,136,top+66])}
   {
-    const order=[...shown].sort((m,n)=>(n.p.id===chosen)-(m.p.id===chosen)||!!n.p.far-!!m.p.far);
+    const order=[...shown].sort((m,n)=>(n.p.id===chosen)-(m.p.id===chosen)||!!n.side-!!m.side);
     // Stickers first, growing as you zoom in. Where two would overlap, one stays a dot until there is room.
-    for(const a of order){const size=a.d=a.p.far?Math.max(big,84):big,x=a.sx,y=a.sy,q=size*.37,r=[x-q,y-q,x+q,y+q];a.z=free(r,a)?size:0;if(a.z)taken.push([...r,a]);
+    for(const a of order){const size=a.d=a.side?a.snug?62:84:a.p.far?Math.max(big,84):big,x=a.sx,y=a.sy,q=size*.37,r=[x-q,y-q,x+q,y+q];a.z=free(r,a)?size:0;if(a.z)taken.push([...r,a]);
       a.el.classList.toggle('pic',!!a.z);a.el.classList.toggle('on',a.p.id===chosen);a.el.style.transform=`translate(${x}px,${y}px)`;
       a.img.style.transform=`scale(${size/240}) rotate(${a.p.id.length%2?-6:6}deg)`;a.dot.style.transform=a.z?`translate(${size*.36}px,${-size*.34}px)`:'';}
     // The giver's photo sits on the edge of the food, at each place's own spot (peek, in cutout widths from its middle).
-    for(const a of order){if(!a.who)continue;a.who.style.visibility=a.z?'':'hidden';if(!a.z)continue;const size=a.d,b=size*.33,[u,v]=(a.p.peek||[.38,-.32]).map(k=>k*size);
+    for(const a of order){if(!a.who)continue;a.who.style.visibility=a.z?'':'hidden';if(!a.z)continue;const size=a.d,b=size*(a.snug?.4:.33),[u,v]=(a.p.peek||[.38,-.32]).map(k=>k*size);
       a.who.style.transform=`translate(${u}px,${v}px) scale(${b/96})`;taken.push([a.sx+u-b/2,a.sy+v-b/2,a.sx+u+b/2,a.sy+v+b/2,a]);
       if(u>0&&v<0)a.dot.style.transform=`translate(${-size*.36}px,${-size*.34}px)`}
     for(const a of order){const x=a.sx,y=a.sy,w=a.w||=measure(a),h=a.h/2,o=a.z?a.z/2:12;
       const spots=[[o+2,0],[-o-2-w,0]];if(a.z){const v=a.z*(a.p.id==='cellos'?.36:.44)+h;spots.unshift([-w/2,v],[-w/2-12,v],[-w/2+12,v],[-w/2-24,v],[-w/2+24,v],[4-x+.5,v],[W-5-w-x,v],[-w/2,v+19],[-w/2,v+38])}
-      const at=y<$('header').offsetHeight-40&&!chosen?null:spots.find(([u,v])=>{const r=[x+u-3,y+v-h+1,x+u+w+3,y+v+h-1];return Math.abs(u+w/2)<w/2+o+4&&r[0]>=0&&r[2]<=W&&free(r,a)});
+      if(a.beside)spots.unshift(a.side==='left'?[o+2,0]:[-o-2-w,0]);
+      const under=a.snug&&a.z?[hold(-w/2,3-x,W-3-w-x),a.z*.44+h]:null; // in a crowded row, each name sits right under its picture
+      const at=y<$('header').offsetHeight-40&&!chosen?null:!a.beside&&under||spots.find(([u,v])=>{const r=[x+u-3,y+v-h+1,x+u+w+3,y+v+h-1];return Math.abs(u+w/2)<w/2+o+4&&r[0]>=0&&r[2]<=W&&(!a.side||r[3]<=low+72)&&free(r,a)})||under;
       a.box=at?[x+at[0],y+at[1]-h,x+at[0]+w,y+at[1]+h]:null;a.el.classList.toggle('hush',!at);if(at){a.name.style.transform=`translate(${at[0]}px,${at[1]-h}px)`;taken.push([...a.box,a])}}}
   // Neighborhood names
   if(s<1.5){g.setTransform(d,0,0,d,0,0);g.textAlign='center';g.textBaseline='middle';g.font='800 14px ui-rounded,"Arial Rounded MT Bold",system-ui';g.fillStyle='#8f3f66';g.strokeStyle='#fff';g.lineWidth=4;
@@ -111,11 +139,11 @@ map.addEventListener('wheel',e=>{e.preventDefault();flight++;zoom(e.clientX,e.cl
 function zoom(px,py,k){const s=hold(cam.s*k,least(),MAX),mx=cam.x+(px-W/2)/cam.s,my=cam.y+(py-H/2)/cam.s;cam={x:mx-(px-W/2)/s,y:my-(py-H/2)/s,s}}
 function zoomTo(px,py,k){const s=hold(cam.s*k,least(),MAX),mx=cam.x+(px-W/2)/cam.s,my=cam.y+(py-H/2)/cam.s;fly(mx-(px-W/2)/s,my-(py-H/2)/s,s,380)}
 function tap(x,y,t){
-  const live=cam.s<FAR?pins.filter(a=>a.p.far):pins,box=live.find(a=>a.box&&x>a.box[0]&&x<a.box[2]&&y>a.box[1]-8&&y<a.box[3]+8);if(box)return openPlace(box.p);
+  const live=grouped?pins.filter(a=>a.p.far):pins,box=live.find(a=>a.box&&x>a.box[0]&&x<a.box[2]&&y>a.box[1]-8&&y<a.box[3]+8);if(box)return openPlace(box.p);
   const close=live.map(a=>[Math.hypot(a.sx-x,a.sy-y),a]).filter(q=>q[0]<Math.max(28,q[1].z*.6)).sort((a,b)=>a[0]-b[0]);
   if(close.length>1&&close[1][0]<22&&cam.s<1.6)return zoomTo(x,y,2.4); // too close together to tell apart: zoom in
   if(close.length)return openPlace(close[0][1].p);
-  if(cam.s<FAR&&x>beacon.at[0]-62&&x<beacon.at[0]+150&&Math.abs(y-beacon.at[1])<58)return recenter(1300);
+  if(grouped&&x>beacon.at[0]-62&&x<beacon.at[0]+150&&Math.abs(y-beacon.at[1])<58)return recenter(1300);
   if(t-last[2]<330&&Math.hypot(x-last[0],y-last[1])<40){last=[0,0,0];return zoomTo(x,y,2.2)}last=[x,y,t]}
 $('#pins').addEventListener('click',e=>{const b=e.target.closest('.pin');if(!b||e.detail!==0)return;b===beacon?recenter(1300):openPlace(byId(b.dataset.id))}); // keyboard and VoiceOver
 $('#in').onclick=()=>zoomTo(W/2,H/2,2);$('#out').onclick=()=>zoomTo(W/2,H/2,.5);
