@@ -1,7 +1,6 @@
 // Conrad's Google Sheet of recommendations is the source of truth. A place that is not in the sheet does not belong here.
 // "tip" is the sheet's "What to get there" and "note" is the note to Willa. cash:true means the gift is handed over in cash, with no Venmo request.
 window.GIFT = {
-  atOnce: 3,                   // how many opened gifts can wait before she has to claim one
   from: "Conrad",
   to: "Willa",
   // The onboarding, one line per screen.
@@ -27,7 +26,8 @@ window.GIVERS = {
   // Cole sent a different picture for each place.
   cole:    { name:"Cole", venmo:true, photo:"from-cole.jpg", face:"from-cole-face.jpg" },
   colecostume: { name:"Cole", venmo:true, photo:"from-colecostume.jpg", face:"from-colecostume-face.jpg" },
-  kendall: { name:"Kendall", venmo:true, photo:"from-kendall.jpg", face:"from-kendall-face.jpg" }
+  kendall: { name:"Kendall", venmo:true, photo:"from-kendall.jpg", face:"from-kendall-face.jpg" },
+  bianca:  { name:"Bianca", venmo:true, photo:"from-bianca.jpg", face:"from-bianca-face.jpg" }
 };
 // far:true is for places away from downtown.
 window.PLACES = [
@@ -51,7 +51,11 @@ window.PLACES = [
     hours:["5pm to midnight", "5pm to midnight", "5pm to midnight", "5pm to midnight", "5pm to 2am", "4pm to 2am", "4pm to midnight"],
     what:"A tiny monk-themed beer bar where you're only allowed to whisper.", tip:"Beer! (Or cider hehehe)",
     note:"This is a whisper only bar that plays Gregorian chants and has a funny beer medieval mural all over the walls - the bartender will indeed shush people if they are too loud, it's very silly and fun for a pint!" },
-  { id:"cellos", peek:[0.116,-0.318], name:"Cello's Pizzeria", kind:"Pizza", lat:40.72857, lng:-73.98778, address:"36 St. Marks Pl", amount:25, from:"conrad", color:"#ffcdbb",
+  { id:"tabetomo", peek:[-0.36,0.2], name:"TabeTomo", kind:"Ramen", lat:40.72674, lng:-73.98312, address:"131 Avenue A", amount:30, from:"bianca", color:"#ffc9a8",
+    hours:["Noon to 9:30pm", "Noon to 9:30pm", "Noon to 9:30pm", "Noon to 9:30pm", "Noon to 10:30pm", "Noon to 1am", "Noon to 9:30pm"],
+    what:"A cozy East Village ramen shop known for its rich pork broth and dipping noodles.", tip:"Ramen!",
+    note:"Hi Willa!! I’m so excited for your New York adventure! Hope you eat great food, meet interesting people, and continue growing in your 20s!! Can’t wait to visit you and see you in your New York era!!" },
+  { id:"cellos", peek:[0.33,0.17], name:"Cello's Pizzeria", kind:"Pizza", lat:40.72857, lng:-73.98778, address:"36 St. Marks Pl", amount:25, from:"conrad", color:"#ffcdbb",
     usually:"They change, so call 917-475-1637 before you go.",
     what:"A classic New York slice shop on St. Marks Place.", tip:"All the pizza is insane!!!",
     note:"This is my favorite place for Pizza in NYC! Hope you like it as much as me <3" },

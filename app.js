@@ -27,19 +27,26 @@ const EDGE=5*1609*M.h/((M.N-M.S)*111045),X0=Math.min(...pins.map(a=>a.x))-EDGE,X
 const MAX=6,least=()=>Math.min(Math.max(W/(X1-X0),H/(Y1-Y0)),(W-90)/(X1-X0-2*EDGE),(H-360)/(Y1-Y0-2*EDGE));
 // Cutouts are big, so crowded neighbors nudge apart. Zooming in slides them back to their exact spots.
 function measure(a){const n=a.name,r=document.createRange();n.style.width=n.style.transform='';r.selectNodeContents(n);const w=Math.ceil(r.getBoundingClientRect().width)+2;n.style.width=w+'px';a.h=n.offsetHeight;return w} // the words themselves, once wrapped
-const sizeAt=s=>s<.9?hold(44+(s-.2)*83,42,102):.9*hold(56+64*s,66,150); // small when zoomed out, so every place fits
+const sizeAt=s=>s<.9?hold(34+(s-.12)*87,32,102):.9*hold(56+64*s,66,150); // small when zoomed out, so every place fits
 const textAt=s=>hold(.77+(s-.2)*.33,.77,1); // names shrink along with the cutouts
-// Crowded neighbors make room for each other. Their places are worked out once, from close up to far out, each step
-// starting from the one before. Zooming then slides between the steps, so nothing ever jumps.
+// Every cutout stays on its real spot. Ones that would hide each other shift by a small part of their own size, never more.
+// A name fades in once there is room for it. Both depend only on the zoom, worked out once, so nothing ever jumps.
 const STEP=1.1,CLOSE=3.2;let nudges=null;
 function arrange(){
-  nudges=[];let off=pins.map(()=>[0,0]);
+  nudges=[];for(const a of pins)a.from=0;let off=pins.map(()=>[0,0]);
   for(let s=CLOSE;s>least()/STEP/STEP;s/=STEP){
-    const z=sizeAt(s),f=textAt(s),box=pins.map(a=>{const up=z*.46,down=z*.44+a.h*f;return{w:Math.max(z*.95,a.w*f)+5,h:up+down+2,c:(down-up)/2}}),at=pins.map((a,i)=>[a.x*s+off[i][0]*.97,a.y*s+off[i][1]*.97]);
-    for(let n=0;n<400;n++){let hit=false;for(let i=0;i<at.length;i++)for(let j=0;j<i;j++){const DX=(box[i].w+box[j].w)/2,DY=(box[i].h+box[j].h)/2,u=(at[i][0]-at[j][0])/DX,v=(at[i][1]+box[i].c-at[j][1]-box[j].c)/DY,m=(u**12+v**12)**(1/12)||.01;if(m>.995)continue;
-      hit=true;const k=(1-m)/m/2,p=(u||.01)*k*DX,q=v*k*DY;at[i][0]+=p;at[i][1]+=q;at[j][0]-=p;at[j][1]-=q}if(!hit)break}
-    off=at.map((q,i)=>[q[0]-pins[i].x*s,q[1]-pins[i].y*s]);nudges.push(off)}
+    const z=sizeAt(s),f=textAt(s),APART=hold(.74+(s-.25)*.75,.74,1.22),SHIFT=hold(.4+(s-.25)*.5,.4,.72),real=pins.map(a=>[a.x*s,a.y*s]),at=real.map((q,i)=>[q[0]+off[i][0],q[1]+off[i][1]]);
+    for(let n=0;n<300;n++){for(const[i,q]of at.entries()){q[0]+=(real[i][0]-q[0])*.02;q[1]+=(real[i][1]-q[1])*.02}
+      for(let i=0;i<at.length;i++)for(let j=0;j<i;j++){let dx=at[i][0]-at[j][0],dy=at[i][1]-at[j][1],d=Math.hypot(dx,dy);if(d>=z*APART)continue;if(d<.01){dx=.01;d=.01}const k=(z*APART-d)/d/4;at[i][0]+=dx*k;at[i][1]+=dy*k;at[j][0]-=dx*k;at[j][1]-=dy*k}
+      for(const[i,q]of at.entries()){const dx=q[0]-real[i][0],dy=q[1]-real[i][1],d=Math.hypot(dx,dy),k=z*SHIFT/d;if(k<1){q[0]=real[i][0]+dx*k;q[1]=real[i][1]+dy*k}}}
+    off=at.map((q,i)=>[q[0]-real[i][0],q[1]-real[i][1]]);nudges.push(off);
+    // Names that no longer fit at this zoom, most crowded first
+    const name=pins.map((a,i)=>{const w=a.w*f/2+2,y=at[i][1]+nameY(a,z,f);return[at[i][0]-w,y,at[i][0]+w,y+a.h*f]}),pic=at.map(q=>[q[0]-z*.36,q[1]-z*.36,q[0]+z*.36,q[1]+z*.36]),hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+    for(;;){let worst=-1,most=0;for(const[i,a]of pins.entries()){if(a.from)continue;let n=0;for(let j=0;j<pins.length;j++)if(j!==i){if(hit(name[i],pic[j]))n+=1.5;if(!pins[j].from&&hit(name[i],name[j]))n++}if(n>most){most=n;worst=i}}if(worst<0)break;pins[worst].from=s}}
 }
+// A name goes under its picture. These three go on top, since another picture is right below them.
+const TOP={bagels:.46,mcsorleys:.5,cellos:.36},nameY=(a,z,f)=>TOP[a.p.id]?-TOP[a.p.id]*z-a.h*f:z*.44;
+const clear=(a,s)=>chosen?+(a.p.id===chosen):a.from?hold(Math.log(s/a.from)/Math.log(1.18),0,1):1; // how visible a name is
 function spread(set,s){if(!nudges)arrange();const k=hold(Math.log(CLOSE/s)/Math.log(STEP),0,nudges.length-1),n=Math.min(nudges.length-2,Math.floor(k)),e=k-n;
   return set.map(a=>{const i=pins.indexOf(a),[x0,y0]=nudges[n][i],[x1,y1]=nudges[n+1][i];return[a.x*s+x0+(x1-x0)*e,a.y*s+y0+(y1-y0)*e]})}
 const hold=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,v));
@@ -57,7 +64,7 @@ function paint(){
   if(s>1.15){g.fillStyle='#a8547a';g.strokeStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`500 ${13/s}px system-ui`;g.lineWidth=5/s;
     for(const[n,x,y,r]of M.labels){g.save();g.translate(x,y);g.rotate(r*Math.PI/180);g.strokeText(n,0,0);g.fillText(n,0,0);g.restore()}}
   // Place names appear only where there is room; zooming in shows the rest.
-  const shown=pins,cab=s<.13,top=$('header').offsetHeight,low=H-$('nav').offsetHeight-70;
+  const shown=pins,cab=s<.17,top=$('header').offsetHeight,low=H-$('nav').offsetHeight-70;
   // Everything is fixed to the map, so panning moves it all as one piece.
   const big=chosen?Math.min(sizeAt(s),76):sizeAt(s),spots0=spread(shown,s);
   for(const[i,a]of shown.entries()){a.sx=spots0[i][0]+ox;a.sy=spots0[i][1]+oy}
@@ -71,16 +78,16 @@ function paint(){
       a.img.style.transform=`scale(${big/240}) rotate(${a.p.id.length%2?-6:6}deg)`;taken.push([x-q,y-q,x+q,y+q]);
       // The giver's photo sits on the edge of the food, at each place's own spot (peek, in cutout widths from its middle).
       const[u,v]=(a.p.peek||[.38,-.32]).map(k=>k*big);a.dot.style.transform=`translate(${(a.who&&u>0&&v<0?-.36:.36)*big}px,${-big*.34}px)`;
-      if(a.who)a.who.style.transform=`translate(${u}px,${v}px) scale(${Math.max(18,big*.33)/96})`;
+      if(a.who)a.who.style.transform=`translate(${u}px,${v}px) scale(${big*.36/96})`;if(a.who)a.who.style.opacity=chosen?1:clear(a,s);
       // The name always sits right under the picture.
-      const w=a.w*f,h=a.h*f,ny=big*(a.p.id==='cellos'?.36:.44);a.name.style.transform=`translate(${-w/2}px,${ny}px) scale(${f})`;a.box=[x-w/2,y+ny,x+w/2,y+ny+h];taken.push(a.box)}
+      const w=a.w*f,h=a.h*f,ny=nameY(a,big,f),seen=clear(a,s);a.name.style.transform=`translate(${-w/2}px,${ny}px) scale(${f})`;a.name.style.opacity=seen;a.box=seen>.4?[x-w/2,y+ny,x+w/2,y+ny+h]:null;if(a.box)taken.push(a.box)}
     if(cab)taken.push([10,top-8,136,top+66])}
   // Neighborhood names
   if(s<1.5){g.setTransform(d,0,0,d,0,0);g.textAlign='center';g.textBaseline='middle';g.font='800 14px ui-rounded,"Arial Rounded MT Bold",system-ui';g.fillStyle='#8f3f66';g.strokeStyle='#fff';g.lineWidth=4;
     for(const[n,mx,my]of areas){const x=mx*s+ox,y=my*s+oy,w=g.measureText(n).width/2+4,r=[x-w,y-11,x+w,y+11];if(x<-w||y<top-30||x>W+w||y>H||!free(r))continue;taken.push(r);g.strokeText(n,x,y);g.fillText(n,x,y)}}
 }
 // A tiny label on each side of the screen: how many places are off that way, with an arrow that turns to point at them.
-const few=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+const few=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen'];
 const hints=['up','right','down','left'].map(side=>{const el=$('#more-'+side);el.innerHTML='<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';return{side,el,set:[],n:0}});
 function hint(top,low){
   const sets={up:[],right:[],down:[],left:[]},cx=W/2,cy=(top+low)/2;
@@ -102,7 +109,7 @@ const recenter=ms=>{const top=$('header').offsetHeight+18,low=$('nav').offsetHei
   for(;;s*=.98){const at=spread(pins,s),z=sizeAt(s),xs=at.map(q=>q[0]),ys=at.map(q=>q[1]);b=[Math.min(...xs)-z*.6,Math.min(...ys)-z*.55,Math.max(...xs)+z*.6,Math.max(...ys)+z*.44+24];if(s<least()||b[2]-b[0]<W-8&&b[3]-b[1]<H-top-low)break}
   // Then step back a touch, if that is what it takes to show every name.
   const was=cam,aim=s=>{const at=spread(pins,s),z=sizeAt(s),ys=at.map(q=>q[1]),xs=at.map(q=>q[0]);return{x:(Math.min(...xs)+Math.max(...xs))/2/s,y:((Math.min(...ys)-z*.55+Math.max(...ys)+z*.44+24)/2-(top-low)/2)/s,s}};
-  let goal=aim(s);if(!chosen){for(let k=s,i=0;i<24&&k>least();i++,k*=.98){cam=aim(k);paint();if(pins.every(a=>a.box&&a.box[0]>=3&&a.box[2]<=W-3)){goal=aim(k);break}}cam=was;paint()}
+  let goal=aim(s);if(!chosen){for(let k=s,i=0;i<24&&k>least();i++,k*=.98){cam=aim(k);paint();if(pins.every(a=>!a.box||a.box[0]>=3&&a.box[2]<=W-3)){goal=aim(k);break}}cam=was;paint()}
   fly(goal.x,goal.y,goal.s,ms)};
 const city=ms=>fly((X0+X1)/2,(Y0+Y1)/2,least(),ms);
 const flyTo=p=>{const[x,y]=xy(p.lat,p.lng),s=2.4;fly(x,y+(H/2-H*.115)/s,s)};
@@ -148,30 +155,24 @@ const maps=p=>`https://www.google.com/maps/dir/?api=1&destination=${encodeURICom
 const where=(url,title,line,last='')=>`<a class="where${last}" href="${url}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 3 10.6l7.4 3 3 7.4z"/></svg></i><span><b>${title}</b>${line}<small>Opens in Google Maps</small></span><em>Go</em></a>`;
 function openPlace(p){
   if(tab==='map'){before||={...cam};chosen=p.id;document.body.classList.add('close');flyTo(p)}
-  const done=state.opened[p.id],lock=!done&&locked(p),shots=PHOTOS[p.id]||[];
+  const done=state.opened[p.id],shots=PHOTOS[p.id]||[];
   show(`${tab==='list'?backBtn:''}<div class="hero">${sticker(p,'big')}</div><p class="kind">${p.kind}</p><h2 id="sheetTitle">${p.name}</h2><p>${p.what}</p>${p.tip?`<p class="tip">${p.tip}</p>`:''}
   <div class="reel${shots.length>1?'':' solo'}" tabindex="0" aria-label="Photos">${shots.map((s,i)=>`<figure${s.side?' class="side"':''}><img src="photos/${s.f||s}" alt="${p.name}, photo ${i+1} of ${shots.length}">${s.say?`<figcaption>${s.say}</figcaption>`:''}</figure>`).join('')}</div>
   ${shots.length>1?`<div class="dots">${shots.map(()=>'<i></i>').join('')}</div>`:''}
   ${hours(p)}${where(maps(p),'Get directions',p.address+(p.city?', Brooklyn':''))}
   ${tab==='list'?'<button class="text mid" id="onmap">Show it on the map</button>':''}
-  <div class="foot">${face(p,'face')}<div>A gift from<b>${giver(p).name}</b></div><button id="here"${lock?' class="lock"':''}>${done?'See it':lock?'Locked':'Open'}</button></div>`,p.color);
+  <div class="foot">${face(p,'face')}<div>A gift from<b>${giver(p).name}</b></div><button id="here">${done?'See it':'Open'}</button></div>`,p.color);
   const reel=$('.reel'),say=()=>{const i=Math.min(shots.length-1,Math.round(reel.scrollLeft/Math.max(1,reel.children[0].offsetWidth+10)))||0;
     [...body.querySelectorAll('.dots i')].forEach((d,k)=>d.classList.toggle('on',k===i))};
   reel.onscroll=say;say();
   if($('#back'))$('#back').onclick=()=>sheet.close();
   if($('#onmap'))$('#onmap').onclick=()=>{go('map');sheet.close();const[x,y]=xy(p.lat,p.lng);fly(x,y,2.6)};
-  $('#here').onclick=()=>{native('buzz');done?showTreasure(p):lock?showWaiting(p):unlock(p)}}
+  $('#here').onclick=()=>{native('buzz');done?showTreasure(p):unlock(p)}}
 
-// Three opened gifts can wait at once. Claiming one makes room for the next.
 const giver=p=>GIVERS[p.from]||GIVERS.conrad,payer=p=>giver(p).venmo?giver(p):GIVERS.conrad;
 const onVenmo=p=>p.amount>0&&!p.cash; // cash gifts are handed over in person
 const face=(p,c)=>giver(p).photo?`<img class="${c}" src="photos/${c&&giver(p).face||giver(p).photo}" alt="">`:'';
-const waiting=()=>PLACES.filter(p=>onVenmo(p)&&state.opened[p.id]&&!state.claimed[p.id]);
-const locked=p=>!DEMO&&onVenmo(p)&&waiting().length>=G.atOnce;
 const card=(p,s)=>`<button class="card" data-id="${p.id}" style="--c:${p.color}">${sticker(p)}<b>${p.name}</b><small>${s}</small><span class="by">${face(p,'mini')}From ${giver(p).name}</span></button>`;
-function showWaiting(p){
-  show(`<h2 id="sheetTitle">Claim one first!</h2><p>You have ${waiting().length} gifts waiting. Claim one on Venmo and you can open ${p.name}.</p><div class="grid">${waiting().map(q=>card(q,`$${q.amount} waiting`)).join('')}</div><button class="text mid" id="never">Back to ${p.name}</button>`,p.color);
-  for(const c of body.querySelectorAll('.card'))c.onclick=()=>showTreasure(byId(c.dataset.id));$('#never').onclick=()=>openPlace(p)}
 
 // ---- The reveal ----
 function unlock(p){state.opened[p.id]=Date.now();save();refresh();native('buzz','big');showTreasure(p,true)}
