@@ -75,7 +75,7 @@ window.PLACES = [
   { id:"laut", peek:[0.400,-0.280], name:"Laut", kind:"Malaysian", lat:40.73757, lng:-73.99124, address:"15 E 17th St", amount:100, from:"parents", color:"#d6f0a2",
     hours:["11:30am to 3:15pm, 5pm to 9:45pm", "11:30am to 3:15pm, 5pm to 9:45pm", "11:30am to 3:15pm, 5pm to 9:45pm", "11:30am to 3:15pm, 5pm to 9:45pm", "11:30am to 3:15pm, 5pm to 10pm", "1pm to 10pm", "1pm to 10pm"],
     what:"Malaysian, Singaporean and Thai food just off Union Square.", tip:"Get the Hainanese Roast Chicken!! Also the Roti!!!",
-    note:"" },
+    note:"Willa, you're gonna love Laut, Conrad says great things about it.\n\n\"Idk anything about Laut, but if you (Conrad) like it, that's good enough.\" - Dad" },
   { id:"lapp", peek:[0.256,0.148], name:"L'Appartement 4F", kind:"French bakery", lat:40.69508, lng:-73.99485, address:"115 Montague St", city:"Brooklyn, NY", far:true, amount:20, from:"conrad", color:"#cbd8ff",
     hours:["8am to 6pm", "8am to 6pm", "8am to 5pm", "8am to 5pm", "8am to 5pm", "8am to 4pm", "8am to 4pm"],
     what:"The original Brooklyn Heights bakery, famous for its tiny croissant cereal.", tip:"Croissants! Everything's amazing",
