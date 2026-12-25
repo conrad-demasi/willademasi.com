@@ -9,6 +9,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}h1,h2,.sum{font-weight:9
 .pin i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--hot);border:3px solid #fff;box-shadow:0 2px 6px #4a071755}
 .pin.done i{background:#3fa75b}.pin.pic i{display:none}.pin.pic.done i{display:block;z-index:2}
 .pin img{position:absolute;left:-120px;top:-120px;width:240px;height:240px;object-fit:contain;visibility:hidden}.pin.pic img{visibility:visible}
+/* The dancer is tall and thin, so she is drawn larger to match the rest. */
+.pin[data-id=broadway]>img:first-child{left:-160px;top:-146px;width:320px;height:320px}
 .pin span{position:absolute;left:0;top:0;width:max-content;max-width:108px;text-align:center;text-wrap:balance;font:800 15px/17px var(--fun);padding:3px 0;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff,0 1px 4px #fff;transition:opacity .2s}
 .pin.hush span{opacity:0}.pin.on{z-index:2}
 .pin .who{left:-48px;top:-48px;width:96px;height:96px;border:7px solid #fff;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 2px 6px #4a071755}
@@ -108,3 +110,17 @@ body:not(.go){background:#38b6f1!important}body:not(.go)>*{opacity:0!important;t
 .more{position:fixed;display:flex;align-items:center;gap:4px;padding:5px 9px;border:0;border-radius:99px;background:#ffffffc7;color:#8f3f66;font:600 12px/14px var(--fun);white-space:nowrap;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}.more.on{opacity:.9;visibility:visible}.close .more,.listing .more{opacity:0;visibility:hidden}
 .more::before{content:"";position:absolute;inset:-9px}.more svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #more-up,#more-down{left:50%;translate:-50%}#more-up{top:calc(max(var(--top),22px) + 119px)}#more-down{bottom:calc(var(--bot) + 76px)}#more-right{right:8px;top:34%}#more-left{left:8px;top:34%;flex-direction:row-reverse}
+/* One screen: a place page never needs scrolling. The photos take whatever height is left over. */
+#body>.back{position:fixed;left:14px;margin:0}
+#body>.hero,#body>.hero .big{height:clamp(84px,12vh,190px)}
+#body>.kind{margin-top:4px}#body>p{line-height:1.3}
+#body>.reel{flex:1 0 clamp(130px,17vh,220px);max-height:clamp(200px,36vh,340px);margin-top:10px}
+#body>.reel figure{height:auto}#body>.reel figure:not(.side) img{position:absolute;inset:0}
+#body>.dots{margin-top:9px}
+#body>.hours{margin-top:9px;padding:9px 18px}
+#body>.where:not(.last){margin:7px 0 6px;padding:8px 14px;gap:12px;line-height:1.25}
+#body>.where:not(.last) small{display:none}#body>.where:not(.last) i{width:36px;height:36px}#body>.where:not(.last) svg{width:20px}
+#body>.where:not(.last) b{font-size:18px}#body>.where:not(.last) em{padding:8px 16px}
+#body>#onmap{min-height:34px;margin:0 auto 6px}
+@media(max-height:860px){#body h2{font-size:33px}#body>.foot{padding-top:10px}}
+@media(max-height:720px){#body>.hero,#body>.hero .big{height:66px}#body h2{font-size:28px}#body>p{font-size:15px;margin-top:3px}#body>.reel{flex-basis:104px}#body>.foot{padding:8px var(--side) max(10px,var(--bot))}#body .face{width:46px;height:46px}#here{min-height:48px}}

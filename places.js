@@ -29,7 +29,9 @@ window.GIVERS = {
   kendall: { name:"Kendall", venmo:true, photo:"from-kendall.jpg", face:"from-kendall-face.jpg" },
   bianca:  { name:"Bianca", venmo:true, photo:"from-bianca.jpg", face:"from-bianca-face.jpg" },
   eve:     { name:"Eve", venmo:true, photo:"from-eve.jpg", face:"from-eve-face.jpg" },
-  ryan:    { name:"Ryan", venmo:true, photo:"from-ryan.jpg", face:"from-ryan-face.jpg" }
+  ryan:    { name:"Ryan", venmo:true, photo:"from-ryan.jpg", face:"from-ryan-face.jpg" },
+  ananda:  { name:"Ananda", venmo:true, photo:"from-ananda.jpg", face:"from-ananda-face.jpg" },
+  dad:     { name:"Dad", venmo:true, photo:"from-dad.jpg", face:"from-dad-face.jpg" }
 };
 // far:true is for places away from downtown.
 window.PLACES = [
@@ -69,6 +71,15 @@ window.PLACES = [
     hours:["4pm to 11pm", "4pm to 11pm", "4pm to 11pm", "4pm to 11pm", "4pm to 11:30pm", "Noon to midnight", "Noon to 9:30pm"],
     what:"A lively Salvadoran spot in Astoria, Queens, known for its pupusas.", tip:"Pupusas",
     note:"Been there once and ate so muchhhh. It's an El Salvadoran place in Astoria that makes really good pupusas. If you want to go, I'll come meet you haha. Can't wait for you to be in NYC!" },
+  { id:"popup", peek:[0.36,-0.3], name:"PopUp Bagels", kind:"Bagels", lat:40.76095, lng:-73.96903, address:"139 E 57th St", far:true, amount:10, from:"ananda", color:"#ffe3a8",
+    hours:["7am to 4pm", "7am to 4pm", "7am to 4pm", "7am to 4pm", "7am to 4pm", "7am to 4pm", "7am to 4pm"],
+    what:"Hot, unsliced bagels that you rip apart and dip in schmear.", tip:"Bagels",
+    note:"PopUp Bagels started in NYC and has a few locations in LA. They are rip & dip bagels and have ruined all other bagels for me. You have to get the salt bagel (even if that's not your go to, it's the way to do it here!). Also, they've got multiple locations so check which one is closest to you!!" },
+  // any:true is for a gift that isn't at one specific place. The pin and the directions go to the address in the sheet.
+  { id:"broadway", any:true, peek:[0.27,0.22], name:"A Broadway Show", kind:"Theater", lat:40.76150, lng:-73.98392, address:"1634 Broadway", far:true, amount:250, from:"parents", color:"#ffc0cf",
+    usually:"Each show has its own theater and times, so check your tickets.",
+    what:"Pick any show you want! The pin is in the middle of the Theater District.", tip:"A Broadway show of your choosing",
+    note:"there once was a girl named Willa Rae, Who wanted to move to NYC, some day. she came to life amongst its bright lights, dreams of dancing on broadway, while sporting her tights." },
   { id:"cellos", peek:[0.33,0.17], name:"Cello's Pizzeria", kind:"Pizza", lat:40.72857, lng:-73.98778, address:"36 St. Marks Pl", amount:25, from:"conrad", color:"#ffcdbb",
     usually:"They change, so call 917-475-1637 before you go.",
     what:"A classic New York slice shop on St. Marks Place.", tip:"All the pizza is insane!!!",
@@ -81,7 +92,7 @@ window.PLACES = [
     hours:["11am to 1am", "11am to 1am", "11am to 1am", "11am to 1am", "11am to 1am", "11am to 1am", "Noon to 1am"],
     what:"The oldest bar in New York, with sawdust on the floor and history all over the walls.", tip:"CASH ONLY!",
     note:"CASH ONLY. This place is so cool. The oldest bar in NY. Get a burger and beer on me!" },
-  { id:"laut", peek:[0.400,-0.280], name:"Laut", kind:"Malaysian", lat:40.73757, lng:-73.99124, address:"15 E 17th St", amount:100, from:"parents", color:"#d6f0a2",
+  { id:"laut", peek:[0.400,-0.280], name:"Laut", kind:"Malaysian", lat:40.73757, lng:-73.99124, address:"15 E 17th St", amount:100, from:"dad", color:"#d6f0a2",
     hours:["11:30am to 3:15pm, 5pm to 9:45pm", "11:30am to 3:15pm, 5pm to 9:45pm", "11:30am to 3:15pm, 5pm to 9:45pm", "11:30am to 3:15pm, 5pm to 9:45pm", "11:30am to 3:15pm, 5pm to 10pm", "1pm to 10pm", "1pm to 10pm"],
     what:"Malaysian, Singaporean and Thai food just off Union Square.", tip:"Get the Hainanese Roast Chicken!! Also the Roti!!!",
     note:"Willa, you're gonna love Laut, Conrad says great things about it.\n\n\"Idk anything about Laut, but if you (Conrad) like it, that's good enough.\" - Dad" },
@@ -95,8 +106,8 @@ window.PLACES = [
     note:"I haven't been here yet. It's @bengingi's, who's one of the first creators we worked with. He's a total character so ask if chef Ben is there and if he is, say hi!" },
   { id:"uncommons", peek:[0.45,-0.42], short:"Uncommons", name:"The Uncommons", kind:"Board game cafe", lat:40.72942, lng:-73.99871, address:"230 Thompson St", amount:30, from:"mom", color:"#ddd0ff",
     hours:["10am to 11pm", "10am to 11pm", "10am to 11pm", "10am to 11pm", "10am to 11pm", "10am to midnight", "10am to midnight"],
-    what:"A cozy cafe with a whole wall of board games, more than 1,000 of them. It's $15 a person to sit down and play, with coffee, beer and wine.", tip:"",
-    note:"" }
+    what:"A cozy cafe with a whole wall of board games, more than 1,000 of them. It's $15 a person to sit down and play, with coffee, beer and wine.", tip:"A Catan game! Win win win!",
+    note:"Given your upset loss last night, forgetting that last road—oopsie! I think more Catan practice at this specialized cafe will get you a long way 😎" }
 ];
 
 window.DEMO=true;
