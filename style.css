@@ -128,3 +128,7 @@ body:not(.go){background:#38b6f1!important}body:not(.go)>*{opacity:0!important;t
 #body>#onmap{min-height:40px;margin:8px auto 8px}.gap{height:56px}
 @media(max-height:860px){#body h2{font-size:34px}#body>.foot{padding-top:10px}}
 @media(max-height:720px){#body>.hero,#body>.hero .big{height:66px}#body h2{font-size:28px}#body>p{font-size:15px;margin-top:3px}#body>.reel{flex-basis:104px;margin-top:10px}.pair{margin-top:10px}#body .pair>.hours,#body .pair>.where{padding-top:10px;padding-bottom:10px}#body>#onmap{min-height:34px;margin:4px auto}.gap{height:42px}#body>.foot{padding:8px var(--side) max(10px,var(--bot))}#body .face{width:46px;height:46px}#here{min-height:48px}}
+
+/* Browsers: during a zoom each cutout, name and photo is its own layer, so pictures slide around instead of being redrawn. */
+.zooming .pin>img,.zooming .pin>span{will-change:transform}.web .pin img{-webkit-user-drag:none;-webkit-touch-callout:none}
+html:has(.web){overscroll-behavior:none}.web header,.web nav,.web #zoom,.web .more{touch-action:none}.web #list,.web dialog{touch-action:pan-x pan-y}

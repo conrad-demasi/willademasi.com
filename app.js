@@ -52,7 +52,7 @@ function spread(set,s){if(!nudges)arrange();const k=hold(Math.log(CLOSE/s)/Math.
 const hold=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,v));
 function clamp(){cam.s=hold(cam.s,least(),MAX);const a=W/2/cam.s,b=H/2/cam.s;cam.x=hold(cam.x,X0+a,X1-a);cam.y=hold(cam.y,Y0+b,Y1-b)}
 function paint(){
-  queued=false;clamp();const d=Math.min(devicePixelRatio||1,3),s=cam.s,ox=W/2-cam.x*s,oy=H/2-cam.y*s;
+  queued=false;clamp();if(WEB)zooming();const d=Math.min(devicePixelRatio||1,3),s=cam.s,ox=W/2-cam.x*s,oy=H/2-cam.y*s;
   const v=[cam.x-W/2/s,cam.y-H/2/s,cam.x+W/2/s,cam.y+H/2/s],lines=(set,color,w)=>{g.strokeStyle=color;g.lineWidth=w/s;for(const{t,p}of set)if(t[0]<v[2]&&t[2]>v[0]&&t[1]<v[3]&&t[3]>v[1])g.stroke(p)};
   g.setTransform(d,0,0,d,0,0);g.fillStyle='#a8dcf5';g.fillRect(0,0,W,H);g.setTransform(d*s,0,0,d*s,d*ox,d*oy);
   g.lineCap=g.lineJoin='round';g.fillStyle='#ffe2ed';g.fill(land);g.strokeStyle='#6fbfe4';g.lineWidth=1/s;g.stroke(land);
@@ -114,8 +114,8 @@ const recenter=ms=>{const top=$('header').offsetHeight+18,low=$('nav').offsetHei
 const city=ms=>fly((X0+X1)/2,(Y0+Y1)/2,least(),ms);
 const flyTo=p=>{const[x,y]=xy(p.lat,p.lng),s=2.4;fly(x,y+(H/2-H*.115)/s,s)};
 const touches=new Map;let moved=0,vel=[0,0],stamp=0,last=[0,0,0];
-map.addEventListener('pointerdown',e=>{flight++;if(!touches.size)moved=0;vel=[0,0];touches.set(e.pointerId,[e.clientX,e.clientY]);map.setPointerCapture(e.pointerId)});
-map.addEventListener('pointermove',e=>{const o=touches.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY],dx=n[0]-o[0],dy=n[1]-o[1];
+map.addEventListener('pointerdown',e=>{if(WEB){if(e.button)return;if(e.isPrimary)touches.clear()}flight++;if(!touches.size)moved=0;vel=[0,0];touches.set(e.pointerId,[e.clientX,e.clientY]);map.setPointerCapture(e.pointerId)});
+map.addEventListener('pointermove',e=>{const o=touches.get(e.pointerId);if(!o)return;if(WEB&&e.pointerType==='mouse'&&!e.buttons)return void touches.clear();const n=[e.clientX,e.clientY],dx=n[0]-o[0],dy=n[1]-o[1];
   if(touches.size===1){cam.x-=dx/cam.s;cam.y-=dy/cam.s;const t=e.timeStamp,q=Math.max(1,t-stamp);vel=q>80?[0,0]:[vel[0]*.6+dx/q*.4,vel[1]*.6+dy/q*.4];stamp=t}
   else{const q=[...touches].find(([i])=>i!==e.pointerId)[1];cam.x-=dx/2/cam.s;cam.y-=dy/2/cam.s;zoom((n[0]+q[0])/2,(n[1]+q[1])/2,Math.hypot(n[0]-q[0],n[1]-q[1])/(Math.hypot(o[0]-q[0],o[1]-q[1])||1));vel=[0,0]}
   moved+=Math.hypot(dx,dy);touches.set(e.pointerId,n);draw()});
@@ -123,7 +123,30 @@ const lift=e=>{const one=touches.size===1&&touches.has(e.pointerId);touches.dele
   if(moved<9)return tap(e.clientX,e.clientY,e.timeStamp);if(!calm&&e.timeStamp-stamp<60)glide()};
 function glide(){const id=++flight;let t0=performance.now();const step=t=>{if(id!==flight)return;const q=Math.min(40,Math.max(0,t-t0));t0=t;cam.x-=vel[0]*q/cam.s;cam.y-=vel[1]*q/cam.s;const f=.996**q;vel=[vel[0]*f,vel[1]*f];draw();if(Math.hypot(...vel)>.02)requestAnimationFrame(step)};requestAnimationFrame(step)}
 map.addEventListener('pointerup',lift);map.addEventListener('pointercancel',lift);
-map.addEventListener('wheel',e=>{e.preventDefault();flight++;zoom(e.clientX,e.clientY,Math.exp(-e.deltaY*.003));draw()},{passive:false});
+if(WEB)browser();
+// Browsers only: while the zoom is changing, each cutout is its own layer, which is much faster. Once it stops they are drawn crisply again.
+let shownAt=0,rest=0;
+function zooming(){if(cam.s===shownAt)return;shownAt=cam.s;document.body.classList.add('zooming');clearTimeout(rest);rest=setTimeout(()=>document.body.classList.remove('zooming'),250)}
+// Browsers only: make the map move like it does in the iPhone app. The app itself never runs this.
+// Trackpad: two fingers slide the map and a pinch zooms it exactly as far as the fingers go. Mouse: drag to move, wheel to zoom.
+function browser(){
+  document.body.classList.add('web');
+  map.addEventListener('lostpointercapture',e=>touches.delete(e.pointerId));
+  for(const n of ['contextmenu','dragstart'])map.addEventListener(n,e=>e.preventDefault());
+  let mouse=false,then=-1e9,goal=1,spot=[0,0],run=0;
+  // A wheel turns in steps, a trackpad slides pixel by pixel. Decided at the start of each movement.
+  const steps=e=>{const d=Math.abs(e.deltaY);return!!e.deltaMode||!e.deltaX&&(d>=80||d%1>0&&d/40*65536%1===0)};
+  const ease=()=>{const id=run=++flight;let t0=performance.now();const step=t=>{if(id!==flight)return;const q=Math.min(40,Math.max(0,t-t0));t0=t;const left=Math.log(goal/cam.s),k=Math.abs(left)<.002?1:1-Math.exp(-q/70);zoom(...spot,Math.exp(left*k));draw();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+  document.addEventListener('wheel',e=>{
+    if(e.ctrlKey)e.preventDefault();if(!map.contains(e.target))return;e.preventDefault();
+    if(e.ctrlKey){flight++;zoom(e.clientX,e.clientY,Math.exp(-hold(e.deltaY,-40,40)*.01));return draw()}
+    if(e.timeStamp-then>250)mouse=steps(e);then=e.timeStamp;
+    if(!mouse){flight++;cam.x+=e.deltaX/cam.s;cam.y+=e.deltaY/cam.s;clamp();return draw()}
+    const d=e.deltaMode?e.deltaY*33:e.deltaY,going=run===flight;
+    goal=hold((going?goal:cam.s)*Math.exp(-Math.sign(d)*hold(Math.abs(d)*.0035,.08,.4)),least(),MAX);spot=[e.clientX,e.clientY];if(!going||Math.abs(Math.log(goal/cam.s))>0)ease()},{passive:false});
+  // Safari reports a trackpad pinch its own way. Stopping it also keeps the whole page from zooming.
+  let size=1;for(const n of ['gesturestart','gesturechange','gestureend'])document.addEventListener(n,e=>{e.preventDefault();
+    if(n==='gesturestart')size=1;if(!touches.size&&map.contains(e.target)&&e.scale){flight++;zoom(e.clientX,e.clientY,e.scale/size);draw()}size=e.scale||1},{passive:false})}
 function zoom(px,py,k){const s=hold(cam.s*k,least(),MAX),mx=cam.x+(px-W/2)/cam.s,my=cam.y+(py-H/2)/cam.s;cam={x:mx-(px-W/2)/s,y:my-(py-H/2)/s,s}}
 function zoomTo(px,py,k){const s=hold(cam.s*k,least(),MAX),mx=cam.x+(px-W/2)/cam.s,my=cam.y+(py-H/2)/cam.s;fly(mx-(px-W/2)/s,my-(py-H/2)/s,s,380)}
 function tap(x,y,t){
