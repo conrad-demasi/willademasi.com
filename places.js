@@ -77,7 +77,7 @@ window.PLACES = [
     note:"PopUp Bagels started in NYC and has a few locations in LA. They are rip & dip bagels and have ruined all other bagels for me. You have to get the salt bagel (even if that's not your go to, it's the way to do it here!). Also, they've got multiple locations so check which one is closest to you!!" },
   // any:true is for a gift that isn't at one specific place. The pin and the directions go to the address in the sheet.
   { id:"broadway", any:true, peek:[0.27,0.22], name:"A Broadway Show", kind:"Theater", lat:40.76150, lng:-73.98392, address:"1634 Broadway", far:true, amount:250, from:"parents", color:"#ffc0cf",
-    usually:"Each show has its own theater and times, so check your tickets.",
+    usually:"Every show is different, so check your tickets.",
     what:"Pick any show you want! The pin is in the middle of the Theater District.", tip:"A Broadway show of your choosing",
     note:"there once was a girl named Willa Rae, Who wanted to move to NYC, some day. she came to life amongst its bright lights, dreams of dancing on broadway, while sporting her tights." },
   { id:"cellos", peek:[0.33,0.17], name:"Cello's Pizzeria", kind:"Pizza", lat:40.72857, lng:-73.98778, address:"36 St. Marks Pl", amount:25, from:"conrad", color:"#ffcdbb",

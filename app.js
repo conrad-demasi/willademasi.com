@@ -159,7 +159,7 @@ function openPlace(p){
   show(`${tab==='list'?backBtn:''}<div class="hero">${sticker(p,'big')}</div><p class="kind">${p.kind}</p><h2 id="sheetTitle">${p.name}</h2><p>${p.what}</p>${p.tip?`<p class="tip">${p.tip}</p>`:''}
   <div class="reel${shots.length>1?'':' solo'}" tabindex="0" aria-label="Photos">${shots.map((s,i)=>`<figure${s.side?' class="side"':''}><img src="photos/${s.f||s}" alt="${p.name}, photo ${i+1} of ${shots.length}">${s.say?`<figcaption>${s.say}</figcaption>`:''}</figure>`).join('')}</div>
   ${shots.length>1?`<div class="dots">${shots.map(()=>'<i></i>').join('')}</div>`:''}
-  ${hours(p)}${where(maps(p),'Get directions',p.address+(p.city?', '+p.city.split(',')[0]:''))}
+  <div class="pair">${hours(p)}${where(maps(p),'Directions',p.address+(p.city?'<br>'+p.city.split(',')[0]:''))}</div>
   ${tab==='list'?'<button class="text mid" id="onmap">Show it on the map</button>':''}
   <div class="foot">${face(p,'face')}<div>A gift from<b>${giver(p).name}</b></div><button id="here">${done?'See it':'Open'}</button></div>`,p.color);
   const reel=$('.reel'),say=()=>{const i=Math.min(shots.length-1,Math.round(reel.scrollLeft/Math.max(1,reel.children[0].offsetWidth+10)))||0;

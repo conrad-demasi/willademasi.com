@@ -113,14 +113,17 @@ body:not(.go){background:#38b6f1!important}body:not(.go)>*{opacity:0!important;t
 /* One screen: a place page never needs scrolling. The photos take whatever height is left over. */
 #body>.back{position:fixed;left:14px;margin:0}
 #body>.hero,#body>.hero .big{height:clamp(84px,12vh,190px)}
-#body>.kind{margin-top:4px}#body>p{line-height:1.3}
-#body>.reel{flex:1 0 clamp(130px,17vh,220px);max-height:clamp(200px,36vh,340px);margin-top:10px}
+#body>p{line-height:1.3}
+#body>.reel{flex:1 0 clamp(130px,17vh,220px);max-height:clamp(200px,36vh,340px);margin-top:14px}
 #body>.reel figure{height:auto}#body>.reel figure:not(.side) img{position:absolute;inset:0}
-#body>.dots{margin-top:9px}
-#body>.hours{margin-top:9px;padding:9px 18px}
-#body>.where:not(.last){margin:7px 0 6px;padding:8px 14px;gap:12px;line-height:1.25}
-#body>.where:not(.last) small{display:none}#body>.where:not(.last) i{width:36px;height:36px}#body>.where:not(.last) svg{width:20px}
-#body>.where:not(.last) b{font-size:18px}#body>.where:not(.last) em{padding:8px 16px}
-#body>#onmap{min-height:34px;margin:0 auto 6px}
-@media(max-height:860px){#body h2{font-size:33px}#body>.foot{padding-top:10px}}
-@media(max-height:720px){#body>.hero,#body>.hero .big{height:66px}#body h2{font-size:28px}#body>p{font-size:15px;margin-top:3px}#body>.reel{flex-basis:104px}#body>.foot{padding:8px var(--side) max(10px,var(--bot))}#body .face{width:46px;height:46px}#here{min-height:48px}}
+/* Hours and directions share one row. Opening the hours gives the week the full width. */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#body .pair>.hours,#body .pair>.where{box-sizing:border-box;margin:0;padding:13px 16px;font-size:16px;line-height:1.3;border-radius:20px}
+.pair b{display:block;font-size:17px}.pair .hours[open]{grid-column:1/-1}
+.pair summary{position:relative;display:block;min-height:0;padding-right:20px}.pair summary::after{position:absolute;right:4px;top:5px}
+.pair .hours:has(summary){display:grid}
+.pair .where{position:relative;display:block}.pair .where b{font-size:17px;white-space:nowrap}.pair .where small,.pair .where em{display:none}
+.pair .where i{position:absolute;right:12px;top:9px;width:30px;height:30px}.pair .where svg{width:17px}
+#body>#onmap{min-height:40px;margin:8px auto 8px}
+@media(max-height:860px){#body h2{font-size:34px}#body>.foot{padding-top:10px}}
+@media(max-height:720px){#body>.hero,#body>.hero .big{height:66px}#body h2{font-size:28px}#body>p{font-size:15px;margin-top:3px}#body>.reel{flex-basis:104px;margin-top:10px}.pair{margin-top:10px}#body .pair>.hours,#body .pair>.where{padding-top:10px;padding-bottom:10px}#body>#onmap{min-height:34px;margin:4px auto}#body>.foot{padding:8px var(--side) max(10px,var(--bot))}#body .face{width:46px;height:46px}#here{min-height:48px}}
