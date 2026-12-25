@@ -45,7 +45,7 @@ function arrange(){
     for(;;){let worst=-1,most=0;for(const[i,a]of pins.entries()){if(a.from)continue;let n=0;for(let j=0;j<pins.length;j++)if(j!==i){if(hit(name[i],pic[j]))n+=1.5;if(!pins[j].from&&hit(name[i],name[j]))n++}if(n>most){most=n;worst=i}}if(worst<0)break;pins[worst].from=s}}
 }
 // A name goes under its picture. These go on top, since another picture is right below them.
-const TOP={bagels:.46,mcsorleys:.5,cellos:.36,partners:.5},nameY=(a,z,f)=>TOP[a.p.id]?-TOP[a.p.id]*z-a.h*f:z*.44;
+const TOP={bagels:.46,mcsorleys:.5,cellos:.36,partners:.5,cptavern:.52},nameY=(a,z,f)=>TOP[a.p.id]?-TOP[a.p.id]*z-a.h*f:z*.44;
 const clear=(a,s)=>chosen?+(a.p.id===chosen):a.from?hold(Math.log(s/a.from)/Math.log(1.18),0,1):1; // how visible a name is
 function spread(set,s){if(!nudges)arrange();const k=hold(Math.log(CLOSE/s)/Math.log(STEP),0,nudges.length-1),n=Math.min(nudges.length-2,Math.floor(k)),e=k-n;
   return set.map(a=>{const i=pins.indexOf(a),[x0,y0]=nudges[n][i],[x1,y1]=nudges[n+1][i];return[a.x*s+x0+(x1-x0)*e,a.y*s+y0+(y1-y0)*e]})}
@@ -87,7 +87,7 @@ function paint(){
     for(const[n,mx,my]of areas){const x=mx*s+ox,y=my*s+oy,w=g.measureText(n).width/2+4,r=[x-w,y-11,x+w,y+11];if(x<-w||y<top-30||x>W+w||y>H||!free(r))continue;taken.push(r);g.strokeText(n,x,y);g.fillText(n,x,y)}}
 }
 // A tiny label on each side of the screen: how many places are off that way, with an arrow that turns to point at them.
-const few=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen'];
+const few=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen'];
 const hints=['up','right','down','left'].map(side=>{const el=$('#more-'+side);el.innerHTML='<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';return{side,el,set:[],n:0}});
 function hint(top,low){
   const sets={up:[],right:[],down:[],left:[]},cx=W/2,cy=(top+low)/2;
@@ -159,7 +159,7 @@ function openPlace(p){
   show(`${tab==='list'?backBtn:''}<div class="hero">${sticker(p,'big')}</div><p class="kind">${p.kind}</p><h2 id="sheetTitle">${p.name}</h2><p>${p.what}</p>${p.tip?`<p class="tip">${p.tip}</p>`:''}
   <div class="reel${shots.length>1?'':' solo'}" tabindex="0" aria-label="Photos">${shots.map((s,i)=>`<figure${s.side?' class="side"':''}><img src="photos/${s.f||s}" alt="${p.name}, photo ${i+1} of ${shots.length}">${s.say?`<figcaption>${s.say}</figcaption>`:''}</figure>`).join('')}</div>
   ${shots.length>1?`<div class="dots">${shots.map(()=>'<i></i>').join('')}</div>`:''}
-  ${hours(p)}${where(maps(p),'Get directions',p.address+(p.city?', Brooklyn':''))}
+  ${hours(p)}${where(maps(p),'Get directions',p.address+(p.city?', '+p.city.split(',')[0]:''))}
   ${tab==='list'?'<button class="text mid" id="onmap">Show it on the map</button>':''}
   <div class="foot">${face(p,'face')}<div>A gift from<b>${giver(p).name}</b></div><button id="here">${done?'See it':'Open'}</button></div>`,p.color);
   const reel=$('.reel'),say=()=>{const i=Math.min(shots.length-1,Math.round(reel.scrollLeft/Math.max(1,reel.children[0].offsetWidth+10)))||0;

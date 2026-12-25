@@ -28,7 +28,8 @@ window.GIVERS = {
   colecostume: { name:"Cole", venmo:true, photo:"from-colecostume.jpg", face:"from-colecostume-face.jpg" },
   kendall: { name:"Kendall", venmo:true, photo:"from-kendall.jpg", face:"from-kendall-face.jpg" },
   bianca:  { name:"Bianca", venmo:true, photo:"from-bianca.jpg", face:"from-bianca-face.jpg" },
-  eve:     { name:"Eve", venmo:true, photo:"from-eve.jpg", face:"from-eve-face.jpg" }
+  eve:     { name:"Eve", venmo:true, photo:"from-eve.jpg", face:"from-eve-face.jpg" },
+  ryan:    { name:"Ryan", venmo:true, photo:"from-ryan.jpg", face:"from-ryan-face.jpg" }
 };
 // far:true is for places away from downtown.
 window.PLACES = [
@@ -60,6 +61,14 @@ window.PLACES = [
     hours:["Noon to 9pm", "Noon to 9pm", "Noon to 9pm", "Noon to 10pm", "Noon to 10pm", "Noon to 10pm", "Noon to 9pm"],
     what:"A lively, standing-only taco counter in Williamsburg from the chef behind Cosme.", tip:"Tacooooos",
     note:"I've only been here once and it was soooo good! Need to try everything on the menu next time but the pork adobado taco was to die for. Yayyyy Willa in NY!!!" },
+  { id:"cptavern", peek:[0.34,-0.2], name:"Central Park Tavern", kind:"Sports bar", lat:40.76729, lng:-73.98407, address:"327 W 57th St", far:true, amount:10, from:"ryan", color:"#c9ecc0",
+    hours:["Noon to 2:30am", "Noon to 2:30am", "Noon to 2:30am", "Noon to 2:30am", "Noon to 2:30am", "11am to 2:30am", "11am to 2:30am"],
+    what:"A sports bar near Columbus Circle, just south of Central Park.", tip:"Nachos and a beer",
+    note:"One of my favorite places to watch soccer (and football) in the city. Always has a great vibe for games and is a good spot for a beer" },
+  { id:"salvatoria", peek:[-0.38,-0.26], short:"Salvatoria", name:"Salvatoria Kitchen and Bar", kind:"Salvadoran", lat:40.76183, lng:-73.92523, address:"31-18 Broadway", city:"Astoria, NY", far:true, amount:10, from:"ryan", color:"#ffd3a6",
+    hours:["4pm to 11pm", "4pm to 11pm", "4pm to 11pm", "4pm to 11pm", "4pm to 11:30pm", "Noon to midnight", "Noon to 9:30pm"],
+    what:"A lively Salvadoran spot in Astoria, Queens, known for its pupusas.", tip:"Pupusas",
+    note:"Been there once and ate so muchhhh. It's an El Salvadoran place in Astoria that makes really good pupusas. If you want to go, I'll come meet you haha. Can't wait for you to be in NYC!" },
   { id:"cellos", peek:[0.33,0.17], name:"Cello's Pizzeria", kind:"Pizza", lat:40.72857, lng:-73.98778, address:"36 St. Marks Pl", amount:25, from:"conrad", color:"#ffcdbb",
     usually:"They change, so call 917-475-1637 before you go.",
     what:"A classic New York slice shop on St. Marks Place.", tip:"All the pizza is insane!!!",
