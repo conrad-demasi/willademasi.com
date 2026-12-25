@@ -20,14 +20,15 @@ window.GIFT = {
 window.GIVERS = {
   conrad:  { name:"Conrad", venmo:true, photo:"from-conrad.jpg", face:"from-conrad-face.jpg" },
   parents: { name:"Mom and Dad", venmo:true, photo:"from-parents.jpg", face:"from-parents-face.jpg" },
-  mom:     { name:"Mom", venmo:true, photo:"from-parents.jpg", face:"from-mom-face.jpg" },
+  mom:     { name:"Mom", venmo:true, photo:"from-mom.jpg", face:"from-mom-face.jpg" },
   emma:    { name:"Emma", venmo:true, photo:"from-emma.jpg", face:"from-emma-face.jpg" },
   laurel:  { name:"Laurel", venmo:true, photo:"from-laurel.jpg", face:"from-laurel-face.jpg" },
   // Cole sent a different picture for each place.
   cole:    { name:"Cole", venmo:true, photo:"from-cole.jpg", face:"from-cole-face.jpg" },
   colecostume: { name:"Cole", venmo:true, photo:"from-colecostume.jpg", face:"from-colecostume-face.jpg" },
   kendall: { name:"Kendall", venmo:true, photo:"from-kendall.jpg", face:"from-kendall-face.jpg" },
-  bianca:  { name:"Bianca", venmo:true, photo:"from-bianca.jpg", face:"from-bianca-face.jpg" }
+  bianca:  { name:"Bianca", venmo:true, photo:"from-bianca.jpg", face:"from-bianca-face.jpg" },
+  eve:     { name:"Eve", venmo:true, photo:"from-eve.jpg", face:"from-eve-face.jpg" }
 };
 // far:true is for places away from downtown.
 window.PLACES = [
@@ -55,6 +56,10 @@ window.PLACES = [
     hours:["Noon to 9:30pm", "Noon to 9:30pm", "Noon to 9:30pm", "Noon to 9:30pm", "Noon to 10:30pm", "Noon to 1am", "Noon to 9:30pm"],
     what:"A cozy East Village ramen shop known for its rich pork broth and dipping noodles.", tip:"Ramen!",
     note:"Hi Willa!! I’m so excited for your New York adventure! Hope you eat great food, meet interesting people, and continue growing in your 20s!! Can’t wait to visit you and see you in your New York era!!" },
+  { id:"esse", peek:[-0.38,0.2], name:"Esse Taco", kind:"Tacos", lat:40.71657, lng:-73.95899, address:"219 Bedford Ave", city:"Brooklyn, NY", far:true, amount:15, from:"eve", color:"#bdeed8",
+    hours:["Noon to 9pm", "Noon to 9pm", "Noon to 9pm", "Noon to 10pm", "Noon to 10pm", "Noon to 10pm", "Noon to 9pm"],
+    what:"A lively, standing-only taco counter in Williamsburg from the chef behind Cosme.", tip:"Tacooooos",
+    note:"I've only been here once and it was soooo good! Need to try everything on the menu next time but the pork adobado taco was to die for. Yayyyy Willa in NY!!!" },
   { id:"cellos", peek:[0.33,0.17], name:"Cello's Pizzeria", kind:"Pizza", lat:40.72857, lng:-73.98778, address:"36 St. Marks Pl", amount:25, from:"conrad", color:"#ffcdbb",
     usually:"They change, so call 917-475-1637 before you go.",
     what:"A classic New York slice shop on St. Marks Place.", tip:"All the pizza is insane!!!",

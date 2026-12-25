@@ -44,8 +44,8 @@ function arrange(){
     const name=pins.map((a,i)=>{const w=a.w*f/2+2,y=at[i][1]+nameY(a,z,f);return[at[i][0]-w,y,at[i][0]+w,y+a.h*f]}),pic=at.map(q=>[q[0]-z*.36,q[1]-z*.36,q[0]+z*.36,q[1]+z*.36]),hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
     for(;;){let worst=-1,most=0;for(const[i,a]of pins.entries()){if(a.from)continue;let n=0;for(let j=0;j<pins.length;j++)if(j!==i){if(hit(name[i],pic[j]))n+=1.5;if(!pins[j].from&&hit(name[i],name[j]))n++}if(n>most){most=n;worst=i}}if(worst<0)break;pins[worst].from=s}}
 }
-// A name goes under its picture. These three go on top, since another picture is right below them.
-const TOP={bagels:.46,mcsorleys:.5,cellos:.36},nameY=(a,z,f)=>TOP[a.p.id]?-TOP[a.p.id]*z-a.h*f:z*.44;
+// A name goes under its picture. These go on top, since another picture is right below them.
+const TOP={bagels:.46,mcsorleys:.5,cellos:.36,partners:.5},nameY=(a,z,f)=>TOP[a.p.id]?-TOP[a.p.id]*z-a.h*f:z*.44;
 const clear=(a,s)=>chosen?+(a.p.id===chosen):a.from?hold(Math.log(s/a.from)/Math.log(1.18),0,1):1; // how visible a name is
 function spread(set,s){if(!nudges)arrange();const k=hold(Math.log(CLOSE/s)/Math.log(STEP),0,nudges.length-1),n=Math.min(nudges.length-2,Math.floor(k)),e=k-n;
   return set.map(a=>{const i=pins.indexOf(a),[x0,y0]=nudges[n][i],[x1,y1]=nudges[n+1][i];return[a.x*s+x0+(x1-x0)*e,a.y*s+y0+(y1-y0)*e]})}
@@ -87,7 +87,7 @@ function paint(){
     for(const[n,mx,my]of areas){const x=mx*s+ox,y=my*s+oy,w=g.measureText(n).width/2+4,r=[x-w,y-11,x+w,y+11];if(x<-w||y<top-30||x>W+w||y>H||!free(r))continue;taken.push(r);g.strokeText(n,x,y);g.fillText(n,x,y)}}
 }
 // A tiny label on each side of the screen: how many places are off that way, with an arrow that turns to point at them.
-const few=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen'];
+const few=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen'];
 const hints=['up','right','down','left'].map(side=>{const el=$('#more-'+side);el.innerHTML='<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';return{side,el,set:[],n:0}});
 function hint(top,low){
   const sets={up:[],right:[],down:[],left:[]},cx=W/2,cy=(top+low)/2;
@@ -275,7 +275,6 @@ const back=()=>{
   if(sheet.open||reveal.open||!chosen)return;chosen=null;document.body.classList.remove('close');fly(before.x,before.y,before.s,900);before=null};
 sheet.addEventListener('close',back);reveal.addEventListener('close',back);
 for(const d of [sheet,reveal])d.querySelector('.x').onclick=()=>d.close();
-sheet.onclick=e=>{if(e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top)sheet.close()};
 new ResizeObserver(fit).observe(map);new ResizeObserver(draw).observe($('header'),{box:'border-box'});fit();refresh();go('map');
 city(0);hello(!!state.merry);document.body.classList.add('go'); // the full story once, then a short hello on every opening
 }
