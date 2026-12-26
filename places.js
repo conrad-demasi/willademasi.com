@@ -31,7 +31,8 @@ window.GIVERS = {
   eve:     { name:"Eve", venmo:true, photo:"from-eve.jpg", face:"from-eve-face.jpg" },
   ryan:    { name:"Ryan", venmo:true, photo:"from-ryan.jpg", face:"from-ryan-face.jpg" },
   ananda:  { name:"Ananda", venmo:true, photo:"from-ananda.jpg", face:"from-ananda-face.jpg" },
-  dad:     { name:"Dad", venmo:true, photo:"from-dad.jpg", face:"from-dad-face.jpg" }
+  dad:     { name:"Dad", venmo:true, photo:"from-dad.jpg", face:"from-dad-face.jpg" },
+  cloe:    { name:"Cloe", venmo:true, photo:"from-cloe.jpg", face:"from-cloe-face.jpg" }
 };
 // far:true is for places away from downtown.
 window.PLACES = [
@@ -80,6 +81,10 @@ window.PLACES = [
     usually:"Every show is different, so check your tickets.",
     what:"Pick any show you want! The pin is in the middle of the Theater District.", tip:"A Broadway show of your choosing",
     note:"there once was a girl named Willa Rae, Who wanted to move to NYC, some day. she came to life amongst its bright lights, dreams of dancing on broadway, while sporting her tights." },
+  { id:"panna", peek:[0.3,-0.26], name:"Caffè Panna", kind:"Ice cream", lat:40.73694, lng:-73.98683, address:"77 Irving Pl", amount:15, from:"cloe", color:"#ffd0d6",
+    hours:["Closed", "1:30pm to 9:30pm", "1:30pm to 9:30pm", "1:30pm to 9:30pm", "1:30pm to 9:30pm", "1:30pm to 9:30pm", "1:30pm to 9:30pm"],
+    what:"An Italian-style ice cream shop with new flavors every day. The one in Brooklyn, at 16 Norman Ave, usually has no line.", tip:"Ice Cream :)",
+    note:"Willa bean!!! I am super excited that you are moving to NYC and we are going to be neighbors (woohoo!!). This ice cream place is AMAZING. I love getting a pint of their GF caffe panna & cream OR getting a scoop topped with their famous whipped cream and topping (i get hot fudge). They will def have a long line at the manhattan one but you should be fine with no line in Brooklyn or life hack to order the pint ahead of time!" },
   { id:"cellos", peek:[0.33,0.17], name:"Cello's Pizzeria", kind:"Pizza", lat:40.72857, lng:-73.98778, address:"36 St. Marks Pl", amount:25, from:"conrad", color:"#ffcdbb",
     usually:"They change, so call 917-475-1637 before you go.",
     what:"A classic New York slice shop on St. Marks Place.", tip:"All the pizza is insane!!!",
