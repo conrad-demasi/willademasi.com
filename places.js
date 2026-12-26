@@ -84,7 +84,7 @@ window.PLACES = [
   { id:"panna", peek:[0.3,-0.26], name:"Caffè Panna", kind:"Ice cream", lat:40.73694, lng:-73.98683, address:"77 Irving Pl", amount:15, from:"cloe", color:"#ffd0d6",
     hours:["Closed", "1:30pm to 9:30pm", "1:30pm to 9:30pm", "1:30pm to 9:30pm", "1:30pm to 9:30pm", "1:30pm to 9:30pm", "1:30pm to 9:30pm"],
     what:"An Italian-style ice cream shop with new flavors every day. The one in Brooklyn, at 16 Norman Ave, usually has no line.", tip:"Ice Cream :)",
-    note:"Willa bean!!! I am super excited that you are moving to NYC and we are going to be neighbors (woohoo!!). This ice cream place is AMAZING. I love getting a pint of their GF caffe panna & cream OR getting a scoop topped with their famous whipped cream and topping (i get hot fudge). They will def have a long line at the manhattan one but you should be fine with no line in Brooklyn or life hack to order the pint ahead of time!" },
+    note:"Willa bean!!! I am super excited that you are moving to NYC and we are going to be neighbors (woohoo!!). This ice cream place is AMAZING and super close to us. I love getting a pint of their GF caffe panna & cream OR getting a scoop topped with their famous whipped cream and topping (i get hot fudge). They will def have a long line at the manhattan one but you should be fine with no line in Brooklyn or life hack to order the pint ahead of time!" },
   { id:"cellos", peek:[0.33,0.17], name:"Cello's Pizzeria", kind:"Pizza", lat:40.72857, lng:-73.98778, address:"36 St. Marks Pl", amount:25, from:"conrad", color:"#ffcdbb",
     usually:"They change, so call 917-475-1637 before you go.",
     what:"A classic New York slice shop on St. Marks Place.", tip:"All the pizza is insane!!!",
